@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Wish</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body, html {
+        height: 100%;
+        font-family: Arial, sans-serif;
+    }
+
+    .page {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        text-align: center;
+        height: 100vh;
+        padding: 20px;
+        opacity: 0;
+        transition: opacity 0.5s ease-in-out;
+    }
+
+    .page.active {
+        display: flex;
+        opacity: 1;
+    }
+
+    /* Page 1 - Login */
+    #page1 {
+        background-color: #C1E8E5;
+    }
+
+    /* Center welcome text + login box */
+    #page1 > div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+
+    .welcome-text {
+        font-size: 3.2em;
+        font-weight: bold;
+        color: #4C0830;
+        margin-bottom: 30px;
+        text-align: center;
+        font-family: 'Dancing Script', cursive;
+        line-height: 1.4;
+    }
+
+    .login-box {
+        background-color: #A9D8D5;
+        padding: 45px;
+        border-radius: 15px;
+        width: 370px;
+        box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .login-box label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+        color: #333;
+        text-align: left;
+    }
+
+    .login-box input, .login-box select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .btn {
+        margin-top: 20px;
+        background-color: #8F489C;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .btn:hover {
+        background-color: #403A3A;
+    }
+
+    /* Page 2 - Birthday Check */
+    #page2 {
+        background-color: #81A6DB;
+    }
+
+    .message-box {
+        background-color: rgba(255,255,255,0.85);
+        border: 3px solid #300909;
+        padding: 20px;
+        border-radius: 15px;
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.6em;
+        font-weight: bold;
+        color: #300909;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+        max-width: 700px;
+    }
+
+    /* Page 4 - Final Celebration */
+    #page4 {
+        background-color: #81A6DB;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .final-message {
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #300909;
+        background-color: rgba(255, 255, 255, 0.85);
+        border: 3px solid #300909;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+        max-width: 700px;
+        text-align: center;
+        z-index: 2;
+    }
+
+    /* Emoji floating animation */
+    .emoji {
+        position: absolute;
+        bottom: -50px;
+        font-size: 2em;
+        animation: floatUp 5s linear infinite;
+        z-index: 1;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: LOGIN -->
+<div id="page1" class="page active">
+    <div>
+        <div class="welcome-text">🌟 Welcome, dear friend…<br>
+        You’re about to uncover something magical today! ✨</div>
+        <div class="login-box">
+            <h2>Login</h2>
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter your name">
+
+            <label for="dob">Date of Birth:</label>
+            <input type="date" id="dob">
+
+            <label for="gender">Gender:</label>
+            <select id="gender">
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+
+            <button class="btn" onclick="checkBirthday()">Login</button>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 2: BIRTHDAY CHECK -->
+<div id="page2" class="page">
+    <div id="birthdayMessage" class="message-box"></div>
+    <button id="secretBtn" class="btn" style="display:none;">Click Me</button>
+</div>
+
+<!-- PAGE 4: FINAL CELEBRATION -->
+<div id="page4" class="page">
+    <div id="finalMessage" class="final-message"></div>
+    <button class="btn" style="margin-top: 20px;" onclick="goHome()">Back to Homepage</button>
+</div>
+
+<script>
+let nameGlobal = "";
+let daysLeftGlobal = 0;
+
+function switchPage(showId) {
+    document.querySelectorAll(".page").forEach(p => {
+        p.classList.remove("active");
+        p.style.display = "none";
+    });
+    let page = document.getElementById(showId);
+    page.style.display = "flex";
+    setTimeout(() => page.classList.add("active"), 10);
+}
+
+function checkBirthday() {
+    let name = document.getElementById("name").value.trim();
+    let dob = document.getElementById("dob").value;
+    let gender = document.getElementById("gender").value;
+
+    if (!name || !dob || !gender) {
+        alert("Please fill all the details 😊");
+        return;
+    }
+
+    let birthDate = new Date(dob);
+    let today = new Date();
+
+    if (birthDate > today) {
+        alert("Date of Birth cannot be in the future 🚫");
+        return;
+    }
+
+    nameGlobal = name;
+
+    let todayDay = today.getDate();
+    let todayMonth = today.getMonth() + 1;
+    let birthDay = birthDate.getDate();
+    let birthMonth = birthDate.getMonth() + 1;
+
+    switchPage("page2");
+
+    let messageEl = document.getElementById("birthdayMessage");
+    let btn = document.getElementById("secretBtn");
+
+    if (todayDay === birthDay && todayMonth === birthMonth) {
+        messageEl.innerHTML = `🎉 OMG! Today is such a wonderful day! 🎂<br>
+        It looks like your birthday today 🥳. Why didn’t you tell me earlier? 😏<br>
+        I’m upset with you now 😜.<br>
+        But... if you want to make me happy, click this button! 💌`;
+        btn.style.display = "inline-block";
+        btn.onclick = () => showFinalMessage(true);
+    } else {
+        let nextBirthday = new Date(today.getFullYear(), birthMonth - 1, birthDay);
+        if (nextBirthday < today) {
+            nextBirthday.setFullYear(today.getFullYear() + 1);
+        }
+        let diffTime = nextBirthday - today;
+        daysLeftGlobal = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        messageEl.innerHTML = `🤫 Hey ${name}, I have a little secret for you! 💖<br>
+        Let me tell you something that will make you happy for a while 🌟.<br>
+        You know what it is? Click here to find out!`;
+        btn.style.display = "inline-block";
+        btn.onclick = () => showFinalMessage(false);
+    }
+}
+
+function showFinalMessage(isBirthday) {
+    switchPage("page4");
+    let msgEl = document.getElementById("finalMessage");
+    msgEl.innerHTML = "";
+
+    if (isBirthday) {
+        msgEl.innerHTML = `🎉 Happiest Birthday, <b>${nameGlobal}</b>! 🎂✨<br>
+        May God bless you with endless happiness, good health, and a prosperous life 💖.<br>
+        Today is your day — enjoy it with laughter, love, and a little chaos! 🥳<br>
+        Happy Birthday again! 🎁💐<br>
+        By the way… where’s my party? Don’t think I’ll forget about it! 😏 I’m waiting!`;
+        startEmojiCelebration(["🎂","🎈","🎁","🎊","💐","🥳"]);
+    } else {
+        msgEl.innerHTML = `🎉 Only <b>${daysLeftGlobal}</b> days left for your birthday! 🎉<br>
+        Sounds exciting, right? Every day is special, but birthdays are different 💖.<br>
+        Just wait for your special day… ⏰⏰⏰`;
+    }
+}
+
+function startEmojiCelebration(emojis) {
+    for (let i = 0; i < 30; i++) {
+        let emoji = document.createElement("div");
+        emoji.classList.add("emoji");
+        emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+        emoji.style.left = Math.random() * 100 + "vw";
+        emoji.style.animationDuration = (3 + Math.random() * 3) + "s";
+        document.getElementById("page4").appendChild(emoji);
+
+        setTimeout(() => {
+            emoji.remove();
+        }, 6000);
+    }
+}
+
+function goHome() {
+    location.reload();
+}
+</script>
+
+</body>
+</html>
